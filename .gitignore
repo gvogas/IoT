@@ -4,14 +4,14 @@ __pycache__/
 .venv/
 
 # Local settings with passwords 
-/config.py
-esp32/fridge/config.h
+/src/config.py
+src/esp32/fridge/config.h
 
-# Database, made by tools/init_database.py 
+# Database, made by src/tools/init_database.py 
 *.db
 
 # Product images uploaded on the website
-/static/uploads/
+/src/static/uploads/
 
 # Node packages for msp01/, made by npm install
 node_modules/

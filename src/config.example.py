@@ -5,8 +5,8 @@ import secrets
 
 # ---------- Database ----------
 
-# The database file. It holds the store and the fridges. It is always store.db in the project folder.
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "store.db")
+# The database file. It holds the store and the fridges. It is always store.db in the project folder (one level above src/).
+DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "store.db")
 
 
 # ---------- Sign in (tools/set_role.py makes someone an admin) ----------

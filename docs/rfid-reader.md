@@ -273,7 +273,7 @@ The database allows `removed`, but no page sets it yet. The checkout counts a re
 
 - To receive stock, type or paste EPCs in the box. Any hex text up to 24 characters works, like `ABC001`, `ABC002`.
 - There is no fake reader, so the checkout needs the CF600 to add items. Without it, the page shows "Reader not answering". The rest of the site still works.
-- To check the reader by hand, run this from the project folder:
+- To check the reader by hand, run this from the src folder:
   ```
   python -c "from hardware.rfid import scan_once; print(scan_once())"
   ```

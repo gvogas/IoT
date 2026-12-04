@@ -249,4 +249,4 @@ A purchase earns 10 points for every complete $5 of the subtotal, before tax. So
 - A product that has deliveries or sales is never deleted. The app sets `isActive` to false (0) instead, so it is left out of `ProductStock` but old receipts still make sense. The inventory page still lists it at the bottom, marked Hidden. A product with no history is deleted.
 - An item must have the same `productID` as its reception. The app takes care of this when receiving, since both come from the same form.
 
-The full SQL is in [tools/init_database.py](../tools/init_database.py).
+The full SQL is in [tools/init_database.py](../src/tools/init_database.py).

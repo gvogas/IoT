@@ -79,7 +79,7 @@ The listener is in Node.js because barnowl and advlib are JavaScript packages, a
 | `templates/fridges/detail.html` | The MSP01 light and motion cards, on the page of fridge `MSP01_FRIDGE_ID` |
 | `static/js/fridges/room.js` | Fills in the cards every 2 seconds |
 | `tools/init_database.py` | Creates the `RoomReading` and `MotionEvent` tables, and adds Fridge 3 |
-| `tools/fake_sensors.py` | Sends fake MSP01 readings so you can test without the sensor |
+| `tools/test_data.py` | Option 1 sends fake MSP01 readings so you can test without the sensor |
 
 ## Setup
 
@@ -95,7 +95,7 @@ Follow reelyActive's guide: https://reelyactive.github.io/diy/minew-msp01-config
 ### 2. Install the Node.js packages
 ```
 sudo apt install nodejs npm     (only if node isn't installed yet)
-cd msp01
+cd src/msp01
 npm install
 npm run privileges
 cd ..
@@ -105,7 +105,7 @@ cd ..
 ### 3. Find your sensor's address
 There may be other MSP01s nearby (a classmate's, for example). To pick yours:
 ```
-cd msp01
+cd src/msp01
 npm run scan
 ```
 Example output:
@@ -128,6 +128,7 @@ MSP01_ADDRESS = "C3:00:00:45:5D:A6"
 
 ### 5. Create the tables and run
 ```
+cd src
 python -m tools.init_database
 python app.py
 ```
@@ -263,11 +264,11 @@ Any message from the MSP01 (light, motion or battery too) counts as a sign of li
 
 ## Testing without the sensor
 
-`tools/fake_sensors.py` pretends to be the ESP32 and the MSP01. Every 5 seconds it sends a temperature that drifts a little, random humidity and light, and motion about 1 time in 5.
+Option 1 of `tools/test_data.py` pretends to be the ESP32 and the MSP01. Every 5 seconds it sends a temperature that drifts a little, random humidity and light, and motion about 1 time in 5.
 
 1. In `config.py`, set `MQTT_BROKER = "localhost"`, `FRIDGES_ENABLED = True` and `MSP01_ENABLED = True`.
 2. Start the app: `python app.py`.
-3. In another terminal: `python3 -m tools.fake_sensors`.
+3. In another terminal: `python -m tools.test_data` from the `src` folder, and pick 1.
 
 `msp01/index.js` still starts with the app. If the Pi has no Bluetooth it stops with an error, but the fake readings still reach the app through MQTT.
 
@@ -276,7 +277,7 @@ Any message from the MSP01 (light, motion or battery too) counts as a sign of li
 | Message or symptom | Cause | Fix |
 |---|---|---|
 | `Can't hear the MSP01: Node.js is not installed` | Node is missing | `sudo apt install nodejs npm` |
-| `MSP01: can't use Bluetooth: ...` | Node isn't allowed to use the Bluetooth radio | `cd msp01 && npm run privileges`, then restart the app |
+| `MSP01: can't use Bluetooth: ...` | Node isn't allowed to use the Bluetooth radio | `cd src/msp01 && npm run privileges`, then restart the app |
 | `MSP01: no MSP01 heard yet` | The sensor is asleep, out of range, or its slots are off | Press the button on the sensor. Check the slots in BeaconSET+ (step 1). Move it closer to the Pi |
 | `MSP01: not hearing c3... Other MSP01s nearby: ...` | `MSP01_ADDRESS` is wrong, or your sensor is out of range | Run `npm run scan` and copy the right address |
 | `MSP01: MQTT problem: ...` | The broker isn't running or `MQTT_BROKER` is wrong | `sudo systemctl status mosquitto`, check the IP in `config.py` |

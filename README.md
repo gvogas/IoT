@@ -1,4 +1,4 @@
-# IoT
+# IoT Smart Store
 
 A small self-checkout store with two monitored fridges, running on a Raspberry Pi.
 
@@ -13,12 +13,12 @@ The language picker in the top bar shows the pages in 11 languages, and the rece
 For Fridges 1 and 2, each fridge has its own ESP32 with a DHT11 sensor that sends the temperature and humidity over MQTT,
 and the website shows them live.
 
-There is one fan, with a separate driver in hardware/fan.py.
+There is one fan, with a separate driver in src/hardware/fan.py.
 When a fridge goes over its threshold, the app emails an alert. Replying YES turns the fan on, and the fridge pages have a button to turn it off.
 Admins can turn it off from the fridge dashboard. Sensor readings never switch it by themselves.
 
 Fridge 3 has a Minew MSP01 sensor instead, which measures the temperature, humidity and light, and sees movement.
-It talks Bluetooth, so the Pi hears it with reelyActive's [barnowl](https://github.com/reelyactive/barnowl) (msp01/index.js)
+It talks Bluetooth, so the Pi hears it with reelyActive's [barnowl](https://github.com/reelyactive/barnowl) (src/msp01/index.js)
 and passes the readings to MQTT. Fridge 3 works like the other fridges (limit, alert emails, history), and its
 page also has cards for the MSP01's light and motion readings.
 
@@ -26,29 +26,35 @@ For a map of how all the parts fit together, see [docs/architecture.md](docs/arc
 
 ## Folders
 
-```
-app.py              run this: starts the website, the MQTT controller and the inbox check
-config.py           all the settings: broker ip, GPIO pins, database path
+All the code is in `src/`. The database, the logs and the documents stay in the project folder.
 
-routes/             Flask pages and API endpoints, one file per area. guards.py has the sign in checks
-models/             talks to the database (database.py has query, query_one, execute and transaction)
-controllers/        MqttController receives readings; FanController controls the shared fan
-hardware/           talks to the fan, the RFID reader and the MSP01 listener (fan.py, rfid.py, msp01.py)
-mail/               sends the alerts and receipts, and reads the YES/NO replies. translations.py has the receipt email in each language
-tools/              database setup, fake sensors and customer role management
-templates/          the HTML pages and the emails, one folder per area
-static/uploads/     product images uploaded on the website (not in git, back it up along with store.db)
-static/css/         theme.css has every colour, components.css has the layout
-static/js/          common.js and language.js run on every page, table_filter.js is shared by the lists, then one folder per area
-esp32/fridge/       ESP32 code (both DHT11 sensors on one board), open fridge.ino in Arduino IDE
-msp01/              Node.js program that hears the MSP01 sensor over Bluetooth with barnowl and publishes to MQTT
-docs/               project documents
+```
+README.md           this file: what the project is, how to install it and how to run it
+requirements.txt    the Python packages (pip install -r requirements.txt)
+docs/               project documents (how each part works, the database, the endpoints)
+store.db            the database, made by src/tools/init_database.py (not in git)
 logs/               app.log and its older copies, made by app.py (not in git)
+
+src/
+  app.py            run this: starts the website, the MQTT controller and the inbox check
+  config.py         all the settings: broker ip, GPIO pins, email (copy it from config.example.py, not in git)
+  routes/           Flask pages and API endpoints, one file per area. guards.py has the sign in checks
+  models/           talks to the database (database.py has query, query_one, execute and transaction)
+  controllers/      MqttController receives readings; FanController controls the shared fan
+  hardware/         talks to the fan, the RFID reader and the MSP01 listener (fan.py, rfid.py, msp01.py)
+  mail/             sends the alerts and receipts, and reads the YES/NO replies. translations.py has the receipt email in each language
+  tools/            database setup, fake sensors and customer role management
+  templates/        the HTML pages and the emails, one folder per area
+  static/css/       theme.css has every colour, components.css has the layout
+  static/js/        common.js and language.js run on every page, table_filter.js is shared by the lists, then one folder per area
+  static/uploads/   product images uploaded on the website (not in git, back it up along with store.db)
+  esp32/fridge/     ESP32 code (both DHT11 sensors on one board), open fridge.ino in Arduino IDE
+  msp01/            Node.js program that hears the MSP01 sensor over Bluetooth with barnowl and publishes to MQTT
 ```
 
 ## Theme
 
-The colours are the Arctic Reflection palette: `#5289AD`, `#243C4C`, `#ACBCBF`, `#F4FCFB` and `#698696`. They are all at the top of [static/css/theme.css](static/css/theme.css), so changing a value there changes every page. The same file has the corner sizes (`--radius-sm`, `--radius-md`, `--radius-lg`), the spacing steps (`--space-1` to `--space-6`) and the type sizes, and [static/css/components.css](static/css/components.css) uses those names instead of numbers.
+The colours are the Arctic Reflection palette: `#5289AD`, `#243C4C`, `#ACBCBF`, `#F4FCFB` and `#698696`. They are all at the top of [src/static/css/theme.css](src/static/css/theme.css), so changing a value there changes every page. The same file has the corner sizes (`--radius-sm`, `--radius-md`, `--radius-lg`), the spacing steps (`--space-1` to `--space-6`) and the type sizes, and [src/static/css/components.css](src/static/css/components.css) uses those names instead of numbers.
 
 A few rules keep the pages consistent:
 
@@ -66,11 +72,13 @@ The pages load Bootstrap, its icons and the Inter font from a CDN, so the browse
 The settings files have passwords, so they are not in git. Make your own copies first:
 
 ```
-cp config.example.py config.py
-cp esp32/fridge/config.example.h esp32/fridge/config.h
+cp src/config.example.py src/config.py
+cp src/esp32/fridge/config.example.h src/esp32/fridge/config.h
 ```
 
-If you already set up the project and are pulling new code, compare your `config.py` with `config.example.py` and copy over any settings you don't have yet (like the `MSP01_*` and `MQTT_USERNAME` / `MQTT_PASSWORD` lines). The app stops with an `ImportError` until they are there. Then run `python -m tools.init_database` to add any new tables, and `pip install -r requirements.txt`.
+If you already set up the project and are pulling new code, compare your `src/config.py` with `src/config.example.py` and copy over any settings you don't have yet (like the `MSP01_*` and `MQTT_USERNAME` / `MQTT_PASSWORD` lines). The app stops with an `ImportError` until they are there. Then run `pip install -r requirements.txt`, and `python -m tools.init_database` from the `src` folder to add any new tables.
+
+If you had the project before the code moved into `src/`, move your own `config.py` into `src/` and `esp32/fridge/config.h` into `src/esp32/fridge/`, and move `static/uploads/` to `src/static/uploads/`. `store.db` and `logs/` stay where they are.
 
 Then fill in your own values:
 
@@ -102,6 +110,7 @@ python -m venv .venv
 source .venv/bin/activate       (Pi)
 
 pip install -r requirements.txt
+cd src
 python -m tools.init_database
 ```
 
@@ -111,19 +120,20 @@ For the MSP01 sensor, install the Node.js packages once. `npm run privileges` le
 
 ```
 sudo apt install nodejs npm     (if node isn't there yet)
-cd msp01
+cd src/msp01
 npm install
 npm run privileges
-cd ..
+cd ../..
 ```
 
 Set up the MSP01 in the BeaconSET+ app (default password `minew123`) as in reelyActive's guide, https://reelyactive.github.io/diy/minew-msp01-config/. Keep the INFO slot, and turn on the HT (temperature and humidity), PIR and light sensor slots. The full guide (finding the address, MQTT topics, troubleshooting) is in [docs/msp01.md](docs/msp01.md).
 
 ## Run
 
-Always run from the project folder.
+Always run from the `src` folder.
 
 ```
+cd src
 python app.py               then go to http://127.0.0.1:5000/
                             (also sets up the RFID port and starts the MQTT controller for sensor readings)
                             The admin pages need a customer with the admin role (see below)
@@ -133,13 +143,15 @@ When someone opens a page, a route in routes/ handles it. The route asks the mod
 the database, or asks a controller for the live readings and the fan, then fills in a template.
 There is only one MQTT controller and one fan controller, and the whole app shares them.
 
-Everything the app reports (sensor problems, emails sent, YES replies, errors) goes to the screen and to `logs/app.log`. Look there first when something stops working on the Pi.
+Everything the app reports (sensor problems, emails sent, YES replies, errors) goes to the screen and to `logs/app.log` in the project folder. Look there first when something stops working on the Pi.
 
 ## Tools
 
+Run these from the `src` folder too.
+
 ```
 python -m tools.set_role          make a customer an admin (or a normal customer again)
-python -m tools.fake_sensors      pretend to be the ESP32s and the MSP01, to test without the hardware
+python -m tools.test_data         test data: fake sensor readings, 7 days of fridge history, or a demo database
 ```
 
 To make the first admin, sign up on the website (it needs a membership card barcode, scanned or typed), then run `python -m tools.set_role` and give yourself the admin role. Stock emails go to the email on every admin account.

@@ -14,9 +14,9 @@ from mail.read_email import check_forever
 from models.product_image import MAX_UPLOAD_BYTES
 from routes import register_routes
 
-# Log to the screen and to logs/app.log, with the time and level on each line.
+# Log to the screen and to logs/app.log in the project folder (one level above src/), with the time and level on each line.
 # The file is kept under 1 MB; the 5 older files are app.log.1 to app.log.5
-LOG_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+LOG_FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs")
 os.makedirs(LOG_FOLDER, exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,

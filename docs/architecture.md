@@ -2,7 +2,7 @@
 
 This app runs a small self-checkout store with monitored fridges. Customers scan their items with an RFID reader and pay at the checkout. Admins manage products, stock and customers, and keep an eye on the fridge temperatures.
 
-Everything except the ESP32 runs on the Raspberry Pi. You start it with `python app.py`. (The MSP01's Bluetooth listener is a small Node.js program that app.py starts for you.)
+Everything except the ESP32 runs on the Raspberry Pi. You start it with `python app.py` from the `src/` folder. All the code is in `src/`, so a path like `routes/fridge_routes.py` in these documents means `src/routes/fridge_routes.py`. (The MSP01's Bluetooth listener is a small Node.js program that app.py starts for you.)
 
 This page is the overview. Each part of the app has its own doc:
 
@@ -164,7 +164,7 @@ flowchart TD
     mail_send -->|"receipt words"| translations["mail/translations.py"]
 ```
 
-`config.py` holds the settings every file uses. `tools/` has `init_database` (creates `store.db`), `set_role` (makes an admin) and `fake_sensors` (pretends to be the ESP32s and the MSP01).
+`config.py` holds the settings every file uses. `tools/` has `init_database` (creates `store.db`), `set_role` (makes an admin) and `test_data` (fake sensor readings, fake fridge history, or a database full of demo sales).
 
 ## Notifications
 
