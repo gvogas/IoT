@@ -47,7 +47,7 @@ The menu runs down the left side of every page (`templates/base.html`). Admins s
 ### The main parts
 
 ```mermaid
-flowchart TD
+flowchart LR
     Checkout["At the checkout<br/>browser, barcode scanner, RFID reader"]
     Sensors["In the fridges<br/>ESP32 + DHT11s, MSP01"]
     App["python app.py on the Pi<br/>Flask website + background workers"]
