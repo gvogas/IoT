@@ -1,6 +1,6 @@
 # IoT Smart Store
 
-A small self-checkout store with two monitored fridges, running on a Raspberry Pi.
+A small self-checkout store with three monitored fridges, running on a Raspberry Pi.
 
 Customers scan their items with an RFID reader, sign in with a membership card and pay at the checkout.
 Each purchase earns loyalty points, and the receipt is emailed to them automatically.
@@ -48,7 +48,7 @@ src/
   static/css/       theme.css has every colour, components.css has the layout
   static/js/        common.js and language.js run on every page, table_filter.js is shared by the lists, then one folder per area
   static/uploads/   product images uploaded on the website (not in git, back it up along with store.db)
-  esp32/fridge/     ESP32 code (both DHT11 sensors on one board), open fridge.ino in Arduino IDE
+  esp32/fridge/     ESP32 code (Fridges 1 and 2 each have their own board), open fridge.ino in Arduino IDE
   msp01/            Node.js program that hears the MSP01 sensor over Bluetooth with barnowl and publishes to MQTT
 ```
 
